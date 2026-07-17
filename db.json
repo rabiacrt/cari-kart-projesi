@@ -1,0 +1,64 @@
+{
+  "cariler": [
+    {
+      "id": "1",
+      "unvan": "AB",
+      "vergiNo": "1234567890",
+      "cariTipi": "Musteri",
+      "durum": "Aktif",
+      "grupId": 1,
+      "sehir": "İstanbul"
+    },
+    {
+      "id": "2",
+      "unvan": "XYZ A.Ş.",
+      "vergiNo": "9876543210",
+      "cariTipi": "Tedarikci",
+      "durum": "Pasif",
+      "grupId": 2,
+      "sehir": "Ankara"
+    },
+    {
+      "id": "3",
+      "unvan": "Demo Teknoloji",
+      "vergiNo": "5556667778",
+      "cariTipi": "HerIkisi",
+      "durum": "Aktif",
+      "grupId": 1,
+      "sehir": "İzmir"
+    },
+    {
+      "id": "8tbw7Mw5sq0",
+      "unvan": "rç",
+      "vergiNo": "1234567890",
+      "cariTipi": "Tedarikci",
+      "durum": "Aktif",
+      "sehir": "ist",
+      "grupId": 3
+    },
+    {
+      "id": "HZe9aXSRW5A",
+      "unvan": "deneme",
+      "vergiNo": "67383483048",
+      "cariTipi": "HerIkisi",
+      "durum": "Pasif",
+      "sehir": "zongulak",
+      "grupId": 4
+    }
+  ],
+  "gruplar": [
+    {
+      "id": "1",
+      "adi": "Yurtiçi"
+    },
+    {
+      "id": "2",
+      "adi": "İhracat"
+    },
+    {
+      "id": "3",
+      "adi": "Perakende"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}

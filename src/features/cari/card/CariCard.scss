@@ -1,138 +1,274 @@
-.cari-card {
-    width: min(900px, calc(100% - 32px));
-    margin: 40px auto;
-    padding: 28px;
-    border: 1px solid #e5e7eb;
-    border-radius: 14px;
+.cari-card-page {
+  max-width: 1100px;
+  margin: 40px auto;
+  padding: 0 24px;
+  color: #172033;
+}
+
+.cari-card-container {
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #e5e9f0;
+  border-radius: 20px;
+  box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 28px 32px;
+  border-bottom: 1px solid #e8edf3;
+  background:
+    linear-gradient(
+      135deg,
+      rgba(37, 99, 235, 0.08),
+      rgba(255, 255, 255, 0)
+    );
+
+  h1 {
+    margin: 0;
+    color: #172033;
+    font-size: 30px;
+    line-height: 1.2;
+  }
+
+  p {
+    margin: 8px 0 0;
+    color: #64748b;
+    font-size: 15px;
+  }
+}
+
+.cari-form {
+  padding: 32px;
+}
+
+.form-section {
+  margin-bottom: 28px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid #edf0f4;
+
+  &:last-of-type {
+    border-bottom: none;
+  }
+}
+
+.form-section-title {
+  margin: 0 0 20px;
+  color: #334155;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  label {
+    color: #334155;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  input,
+  select,
+  textarea {
+    width: 100%;
+    border: 1px solid #d7dee8;
+    border-radius: 10px;
     background: #ffffff;
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.06);
-  
-    h1 {
-      margin: 0 0 28px;
-      font-size: 32px;
-    }
+    color: #172033;
+    font: inherit;
+    outline: none;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease,
+      background-color 0.2s ease;
   }
-  
-  .form-field {
-    display: flex;
+
+  input,
+  select {
+    height: 46px;
+    padding: 0 14px;
+  }
+
+  textarea {
+    min-height: 110px;
+    padding: 12px 14px;
+    resize: vertical;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #94a3b8;
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  }
+}
+
+.form-group-full {
+  grid-column: 1 / -1;
+}
+
+.field-error {
+  color: #dc2626;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.field-with-button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+
+  input {
+    background: #f8fafc;
+  }
+}
+
+.form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 8px;
+}
+
+.form-actions-left,
+.form-actions-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  border-radius: 10px;
+  padding: 0 18px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+  }
+}
+
+.btn-primary {
+  background: #2563eb;
+  color: #ffffff;
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.2);
+
+  &:hover:not(:disabled) {
+    background: #1d4ed8;
+  }
+}
+
+.btn-secondary {
+  border: 1px solid #d7dee8;
+  background: #ffffff;
+  color: #334155;
+
+  &:hover:not(:disabled) {
+    background: #f8fafc;
+  }
+}
+
+.btn-group {
+  border: 1px solid #cdd8e7;
+  background: #eef4ff;
+  color: #2563eb;
+
+  &:hover:not(:disabled) {
+    background: #dbeafe;
+  }
+}
+
+.btn-danger {
+  background: #fff1f2;
+  color: #dc2626;
+
+  &:hover:not(:disabled) {
+    background: #ffe4e6;
+  }
+}
+
+@media (max-width: 760px) {
+  .cari-card-page {
+    margin: 20px auto;
+    padding: 0 12px;
+  }
+
+  .cari-card-container {
+    border-radius: 14px;
+  }
+
+  .card-header {
+    align-items: stretch;
     flex-direction: column;
-    margin-bottom: 18px;
-  
-    label {
-      margin-bottom: 7px;
-      font-weight: 600;
-    }
-  
-    input,
-    select {
-      width: 100%;
-      padding: 11px 12px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      background: #ffffff;
-      outline: none;
-    }
-  
-    input:focus,
-    select:focus {
-      border-color: #2563eb;
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-    }
-  }
-  
-  .group-selector {
-    display: flex;
-    gap: 10px;
-  
-    input {
-      flex: 1;
-    }
-  
-    button {
-      padding: 10px 16px;
-      border: none;
-      border-radius: 8px;
-      background: #475569;
-      color: white;
-      font-weight: 600;
-    }
-  }
-  
-  .form-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-    margin-top: 26px;
-  
-    button {
-      min-width: 100px;
-      padding: 10px 18px;
-      border-radius: 8px;
-      font-weight: 600;
-    }
-  
-    button:first-child {
-      border: 1px solid #d1d5db;
-      background: white;
-    }
-  
-    button:last-child {
-      border: none;
-      background: #2563eb;
-      color: white;
-    }
-  }
-  
-  @media (max-width: 700px) {
-    .cari-card {
-      width: calc(100% - 20px);
-      padding: 18px;
-    }
-  
-    .group-selector {
-      flex-direction: column;
-    }
-  
-    .form-actions {
-      flex-direction: column-reverse;
-  
-      button {
-        width: 100%;
-      }
+    padding: 22px 20px;
+
+    h1 {
+      font-size: 26px;
     }
   }
 
-  .genel-bilgiler {
+  .cari-form {
+    padding: 22px 20px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-group-full {
+    grid-column: auto;
+  }
+
+  .field-with-button {
+    grid-template-columns: 1fr;
+  }
+
+  .form-actions {
+    align-items: stretch;
+    flex-direction: column-reverse;
+  }
+
+  .form-actions-left,
+  .form-actions-right {
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .form-actions .btn {
     width: 100%;
   }
-  
-  .genel-bilgiler--card {
-    h2 {
-      margin: 0 0 24px;
-    }
-  }
-  
-  .genel-bilgiler--modal {
-    h2 {
-      display: none;
-    }
-  
-    .form-actions {
-      margin-top: 20px;
-    }
-  }
-
-  .general-info {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-  
-    &--card {
-      width: 100%;
-    }
-  
-    &--modal {
-      width: 100%;
-      gap: 16px;
-    }
-  }
+}

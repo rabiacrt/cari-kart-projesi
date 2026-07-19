@@ -1,15 +1,6 @@
 {
   "cariler": [
     {
-      "id": "agGVFlDRiRU",
-      "unvan": "deneme",
-      "vergiNo": "1234567890",
-      "cariTipi": "Musteri",
-      "durum": "Aktif",
-      "sehir": "zonguldak",
-      "grupId": 2
-    },
-    {
       "id": "TmDUnxb0StA",
       "unvan": "XYZ A.Ş.",
       "vergiNo": "9876543210",
@@ -17,6 +8,24 @@
       "durum": "Aktif",
       "sehir": "İstanbul",
       "grupId": 5
+    },
+    {
+      "id": "lv0VbVLC8N4",
+      "unvan": "AB",
+      "vergiNo": "1234567890",
+      "cariTipi": "Tedarikci",
+      "durum": "Pasif",
+      "sehir": "Ankara",
+      "grupId": 3
+    },
+    {
+      "id": "RX7MxiNZKVc",
+      "unvan": "rç",
+      "vergiNo": "5556667778",
+      "cariTipi": "HerIkisi",
+      "durum": "Pasif",
+      "sehir": "Ankara",
+      "grupId": 1
     }
   ],
   "gruplar": [

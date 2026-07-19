@@ -5,6 +5,7 @@ import "./CariList.scss";
 import { getGruplar } from "../../../api/grup.api";
 import type { Grup } from "../../../types/grup.types";
 import Notification from "../../../components/Notification";
+import { FaUsers, FaPlus } from "react-icons/fa";
 
 import type {
   NotificationType,
@@ -140,6 +141,7 @@ const CariList = () => {
 
   return (
     <div className="cari-list-page">
+    <div className="cari-list-container"> 
     {notification && (
       <Notification
         message={notification.message}
@@ -148,14 +150,24 @@ const CariList = () => {
       />
     )}
 
-    <div className="page-header">
+<div className="page-header">
+  <div className="page-title">
+    <div className="page-title-icon"><FaUsers /></div>
+
+    <div>
       <h1>Cari Listesi</h1>
+      <p>
+        Cari hesaplarınızı görüntüleyin, filtreleyin ve yönetin.
+      </p>
+    </div>
+  </div>
 
       <button
         type="button"
+        className="btn btn-primary"
         onClick={() => navigate("/cari/new")}
       >
-        + Yeni Cari
+       <FaPlus /> Yeni Cari
       </button>
     </div>
 
@@ -251,6 +263,7 @@ const CariList = () => {
     onDelete={handleDelete}
   />
 )}
+    </div>
     </div>
   );
 };

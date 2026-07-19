@@ -1,15 +1,41 @@
 .modal-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 1000;
+  position: fixed;
+  inset: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 24px;
+
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(5px);
+
+  z-index: 999;
+}
+
+.modal-body{
+
+  max-height:420px;
   
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  overflow:auto;
   
-    padding: 20px;
-    background: rgba(0, 0, 0, 0.5);
   }
+
+.modal-content {
+  width: min(760px, 100%);
+  max-height: 80vh;
+
+  overflow: hidden;
+
+  background: white;
+
+  border-radius: 18px;
+
+  border: 1px solid #e5e9f0;
+
+  box-shadow: 0 24px 60px rgba(15, 23, 42, .25);
+}
   
   .modal-container {
     width: min(650px, 100%);
@@ -22,15 +48,74 @@
   }
   
   .modal-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 22px;
+
+    display:flex;
   
-    h2 {
-      margin: 0;
-    }
+    justify-content:space-between;
+  
+    align-items:center;
+  
+    padding:24px 28px;
+  
+    border-bottom:1px solid #edf0f4;
+  
   }
+  
+  .modal-header h2{
+  
+  margin:0;
+  
+  font-size:24px;
+  
+  }
+  
+  .modal-header p{
+  
+  margin-top:6px;
+  
+  color:#64748b;
+  
+  }
+
+  .modal-table{
+
+    width:100%;
+    
+    border-collapse:collapse;
+    
+    }
+    
+    .modal-table th{
+    
+    background:#f8fafc;
+    
+    padding:16px;
+    
+    text-align:left;
+    
+    }
+    
+    .modal-table td{
+    
+    padding:16px;
+    
+    border-bottom:1px solid #edf0f4;
+    
+    }
+    
+    .modal-table tbody tr{
+    
+    cursor:pointer;
+    
+    transition:.2s;
+    
+    }
+    
+    .modal-table tbody tr:hover{
+    
+    background:#f4f8ff;
+    
+    }
   
   .modal-close-button {
     border: none;
@@ -38,11 +123,35 @@
     font-size: 28px;
   }
   
-  .modal-footer {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 20px;
-  }
+  .modal-footer{
+
+    display:flex;
+    
+    justify-content:flex-end;
+    
+    gap:12px;
+    
+    padding:20px 24px;
+    
+    border-top:1px solid #edf0f4;
+    
+    background:#fafbfc;
+    
+    }
+
+  .modal-table tr.selected{
+
+    background:#eef4ff;
+    
+    }
+    
+    .modal-table tr.selected td{
+    
+    font-weight:600;
+    
+    color:#2563eb;
+    
+    }
   
   .group-table {
     width: 100%;

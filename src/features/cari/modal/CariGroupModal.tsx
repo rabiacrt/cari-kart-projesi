@@ -60,7 +60,7 @@ const CariGroupModal = ({
       <div className="modal-container">
         <div className="modal-header">
           <h2 id="cari-group-modal-title">
-            Cari Grubu Seç
+            Cari Grup Seçimi
           </h2>
 
           <button
@@ -105,7 +105,8 @@ const CariGroupModal = ({
                     <td>{grup.adi}</td>
 
                     <td>
-                      <button
+                      
+                      <button className="btn btn-secondary"
                         type="button"
                         onClick={() => onSelect(grup)}
                       >
@@ -120,7 +121,7 @@ const CariGroupModal = ({
         )}
 
         <div className="modal-footer">
-          <button
+          <button className="btn btn-secondary"
             type="button"
             onClick={onClose}
           >

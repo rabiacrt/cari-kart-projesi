@@ -1,16 +1,23 @@
 import { ErrorMessage } from "formik";
+import type {
+  ChangeEventHandler,
+  FocusEventHandler,
+} from "react";
+import {
+  FaArrowLeft,
+  FaFolderOpen,
+  FaSave,
+  FaTrash,
+} from "react-icons/fa";
 
 import {
-    CariTipiOptions,
-    DurumOptions,
-  } from "../../../utils/project/cari";
-  
-  import type {
-    CariFormValues,
-  } from "../../../utils/project/cari";
+  CariTipiOptions,
+  DurumOptions,
+} from "../../../utils/project/cari";
 
-import type { ChangeEventHandler, FocusEventHandler } from "react";
-
+import type {
+  CariFormValues,
+} from "../../../utils/project/cari";
 
 interface GenelBilgilerProps {
   values: CariFormValues;
@@ -22,7 +29,6 @@ interface GenelBilgilerProps {
   handleBlur: FocusEventHandler<
     HTMLInputElement | HTMLSelectElement
   >;
-
 
   onOpenGroupModal: () => void;
   onCancel: () => void;
@@ -48,187 +54,198 @@ const GenelBilgiler = ({
     <div
       className={
         isInModal
-          ? "genel-bilgiler genel-bilgiler--modal"
-          : "genel-bilgiler genel-bilgiler--card"
+          ? "cari-form genel-bilgiler genel-bilgiler--modal"
+          : "cari-form genel-bilgiler genel-bilgiler--card"
       }
     >
-      {!isInModal && <h2>Genel Bilgiler</h2>}
+      {!isInModal && (
+        <div className="form-section-heading">
+          <div>
+            <h2 className="form-section-title">Genel Bilgiler</h2>
+            <p className="form-section-description">
+              Cari kaydına ait temel bilgileri eksiksiz doldurun.
+            </p>
+          </div>
+        </div>
+      )}
 
-      <div className="form-field">
-        <label htmlFor="unvan">Ünvan</label>
+      <div className="form-grid">
+        <div className="form-group form-group-full">
+          <label htmlFor="unvan">Ünvan</label>
 
-        <input
-          id="unvan"
-          name="unvan"
-          type="text"
-          value={values.unvan}
-          onChange={handleChange}
-          onBlur={handleBlur}
-          placeholder="Cari ünvanını giriniz"
-        />
-
-        <ErrorMessage
-          name="unvan"
-          component="div"
-          className="field-error"
-        />
-      </div>
-
-      <div className="form-field">
-        <label htmlFor="vergiNo">Vergi Numarası</label>
-
-        <input
-          id="vergiNo"
-          name="vergiNo"
-          type="text"
-          value={values.vergiNo}
-          onChange={handleChange}
-          onBlur={handleBlur}
-          placeholder="Vergi numarasını giriniz"
-        />
-
-        <ErrorMessage
-          name="vergiNo"
-          component="div"
-          className="field-error"
-        />
-      </div>
-
-      <div className="form-field">
-        <label htmlFor="cariTipi">Cari Tipi</label>
-
-        <select
-          id="cariTipi"
-          name="cariTipi"
-          value={values.cariTipi}
-          onChange={handleChange}
-          onBlur={handleBlur}
-        >
-          {CariTipiOptions.map((option) => (
-            <option
-              key={option.value}
-              value={option.value}
-            >
-              {option.label}
-            </option>
-          ))}
-        </select>
-
-        <ErrorMessage
-          name="cariTipi"
-          component="div"
-          className="field-error"
-        />
-      </div>
-
-      <div className="form-field">
-        <label htmlFor="durum">Durum</label>
-
-        <select
-          id="durum"
-          name="durum"
-          value={values.durum}
-          onChange={handleChange}
-          onBlur={handleBlur}
-        >
-          {DurumOptions.map((option) => (
-            <option
-              key={option.value}
-              value={option.value}
-            >
-              {option.label}
-            </option>
-          ))}
-        </select>
-
-        <ErrorMessage
-          name="durum"
-          component="div"
-          className="field-error"
-        />
-      </div>
-
-      <div className="form-field">
-        <label htmlFor="sehir">Şehir</label>
-
-        <input
-          id="sehir"
-          name="sehir"
-          type="text"
-          value={values.sehir}
-          onChange={handleChange}
-          onBlur={handleBlur}
-          placeholder="Şehir giriniz"
-        />
-
-        <ErrorMessage
-          name="sehir"
-          component="div"
-          className="field-error"
-        />
-      </div>
-
-      <div className="form-field">
-        <label htmlFor="grupAdi">Cari Grubu</label>
-
-        <div className="group-selector">
           <input
-            id="grupAdi"
-            name="grupAdi"
+            id="unvan"
+            name="unvan"
             type="text"
-            value={values.grupAdi}
-            placeholder="Cari grubu seçiniz"
-            readOnly
+            value={values.unvan}
+            onChange={handleChange}
+            onBlur={handleBlur}
+            placeholder="Cari ünvanını giriniz"
           />
 
-          <button
-            type="button"
-            onClick={onOpenGroupModal}
-          >
-            Grup Seç
-          </button>
+          <ErrorMessage
+            name="unvan"
+            component="div"
+            className="field-error"
+          />
         </div>
 
-        <ErrorMessage
-          name="grupId"
-          component="div"
-          className="field-error"
-        />
+        <div className="form-group">
+          <label htmlFor="vergiNo">Vergi Numarası</label>
+
+          <input
+            id="vergiNo"
+            name="vergiNo"
+            type="text"
+            inputMode="numeric"
+            value={values.vergiNo}
+            onChange={handleChange}
+            onBlur={handleBlur}
+            placeholder="Vergi numarasını giriniz"
+          />
+
+          <ErrorMessage
+            name="vergiNo"
+            component="div"
+            className="field-error"
+          />
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="sehir">Şehir</label>
+
+          <input
+            id="sehir"
+            name="sehir"
+            type="text"
+            value={values.sehir}
+            onChange={handleChange}
+            onBlur={handleBlur}
+            placeholder="Şehir giriniz"
+          />
+
+          <ErrorMessage
+            name="sehir"
+            component="div"
+            className="field-error"
+          />
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="cariTipi">Cari Tipi</label>
+
+          <select
+            id="cariTipi"
+            name="cariTipi"
+            value={values.cariTipi}
+            onChange={handleChange}
+            onBlur={handleBlur}
+          >
+            {CariTipiOptions.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+
+          <ErrorMessage
+            name="cariTipi"
+            component="div"
+            className="field-error"
+          />
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="durum">Durum</label>
+
+          <select
+            id="durum"
+            name="durum"
+            value={values.durum}
+            onChange={handleChange}
+            onBlur={handleBlur}
+          >
+            {DurumOptions.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+
+          <ErrorMessage
+            name="durum"
+            component="div"
+            className="field-error"
+          />
+        </div>
+
+        <div className="form-group form-group-full">
+          <label htmlFor="grupAdi">Cari Grubu</label>
+
+          <div className="field-with-button">
+            <input
+              id="grupAdi"
+              name="grupAdi"
+              type="text"
+              value={values.grupAdi}
+              placeholder="Cari grubu seçiniz"
+              readOnly
+            />
+
+            <button
+              type="button"
+              className="btn btn-group"
+              onClick={onOpenGroupModal}
+              disabled={isSubmitting}
+            >
+              <FaFolderOpen aria-hidden="true" />
+              Grup Seç
+            </button>
+          </div>
+
+          <ErrorMessage
+            name="grupId"
+            component="div"
+            className="field-error"
+          />
+        </div>
       </div>
 
       <div className="form-actions">
+        <div className="form-actions-left">
+          {isEditMode && onDelete && !isInModal && (
+            <button
+              type="button"
+              className="btn btn-danger"
+              onClick={onDelete}
+              disabled={isSubmitting}
+            >
+              <FaTrash aria-hidden="true" />
+              Sil
+            </button>
+          )}
+        </div>
 
-      <div className="form-actions__left">
+        <div className="form-actions-right">
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={onCancel}
+            disabled={isSubmitting}
+          >
+            <FaArrowLeft aria-hidden="true" />
+            {isInModal ? "Kapat" : "İptal"}
+          </button>
 
-      {isEditMode && onDelete && !isInModal && (
-  <button
-    type="button"
-    className="delete-button"
-    onClick={onDelete}
-    disabled={isSubmitting}
-  >
-    Sil
-  </button>
-)}
-
-      </div>
-
-      <div className="form-actions__right">
-
-      <button
-  type="button"
-  onClick={onCancel}
-  disabled={isSubmitting}
->
-  {isInModal ? "Kapat" : "İptal"}
-</button>
-
-        <button type="submit">
-         Kaydet
-        </button>
-
-       </div>
-
+          <button
+            type="submit"
+            className="btn btn-primary"
+            disabled={isSubmitting}
+          >
+            <FaSave aria-hidden="true" />
+            {isSubmitting ? "Kaydediliyor..." : "Kaydet"}
+          </button>
+        </div>
       </div>
     </div>
   );

@@ -89,12 +89,6 @@ const CariCard = () => {
     useState(false);
 
   const [loading, setLoading] = useState(isEditMode);
-  const [error, setError] = useState("");
-
-  /*
-   * Hook, koşullu return'den önce tanımlanmalıdır.
-   * Böylece her render sırasında Hook sırası aynı kalır.
-   */
   const [notification, setNotification] =
     useState<CariCardNotification | null>(null);
 
@@ -109,7 +103,6 @@ const CariCard = () => {
     const fetchCari = async () => {
       try {
         setLoading(true);
-        setError("");
         setNotification(null);
 
         const cariData = await getCariById(id);
@@ -145,9 +138,10 @@ const CariCard = () => {
         });
       } catch (err) {
         console.error(err);
-        setError(
-          "Cari bilgileri yüklenirken bir hata oluştu."
-        );
+        setNotification({
+          type: "error",
+          message: "Cari bilgileri yüklenirken bir hata oluştu.",
+        });
       } finally {
         setLoading(false);
       }
@@ -160,10 +154,8 @@ const CariCard = () => {
     values: CariFormValues
   ) => {
     try {
-      setError("");
+  
 
-      // grupAdi yalnızca form ekranında kullanılır.
-      // API'ye gönderilecek cari verisinden çıkarılır.
       const {
         grupAdi: _grupAdi,
         ...cariPayload
@@ -198,9 +190,10 @@ const CariCard = () => {
       });
     } catch (err) {
       console.error(err);
-      setError(
-        "Cari kaydedilirken bir hata oluştu."
-      );
+      setNotification({
+        type: "error",
+        message: "Cari kaydedilirken bir hata oluştu.",
+      });
     }
   };
 
@@ -218,7 +211,6 @@ const CariCard = () => {
     }
 
     try {
-      setError("");
 
       await deleteCari(id);
 
@@ -232,9 +224,10 @@ const CariCard = () => {
       });
     } catch (err) {
       console.error(err);
-      setError(
-        "Kayıt silinirken bir hata oluştu."
-      );
+      setNotification({
+        type: "error",
+        message: "Kayıt silinirken bir hata oluştu.",
+      });
     }
   };
 
@@ -243,16 +236,33 @@ const CariCard = () => {
     setIsGroupModalOpen(true);
   };
 
-  /*
-   * Erken return bütün Hook'lardan sonra bulunmalıdır.
-   */
   if (loading) {
     return <h2>Yükleniyor...</h2>;
   }
 
   return (
-    <div className="cari-card">
-      {notification && (
+    <div className="cari-card-page">
+    <div className="cari-card-container">
+      <div className="card-header">
+        <div>
+          <h1>{isEditMode ? "Cari Düzenle" : "Yeni Cari"}</h1>
+          <p>
+            {isEditMode
+              ? "Cari bilgilerini güncelleyebilir veya kaydı silebilirsiniz."
+              : "Yeni cari kaydı oluşturmak için bilgileri doldurun."}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          className="btn btn-secondary"
+          onClick={() => navigate("/")}
+        >
+          Listeye Dön
+        </button>
+      </div>
+
+{notification && (
         <Notification
           message={notification.message}
           type={notification.type}
@@ -267,18 +277,6 @@ const CariCard = () => {
           }
           duration={0}
         />
-      )}
-
-      <h1>
-        {isEditMode
-          ? "Cari Düzenle"
-          : "Yeni Cari"}
-      </h1>
-
-      {error && (
-        <p className="form-error" role="alert">
-          {error}
-        </p>
       )}
 
       <Formik<CariFormValues>
@@ -318,11 +316,7 @@ const CariCard = () => {
                 setIsGroupModalOpen(false)
               }
               onSelect={(grup) => {
-                /*
-                 * Teslim kriteri:
-                 * grupId ve grupAdi tek setValues
-                 * çağrısıyla güncellenir.
-                 */
+                
                 setValues({
                   ...values,
                   grupId: Number(grup.id),
@@ -336,6 +330,7 @@ const CariCard = () => {
           </>
         )}
       </Formik>
+    </div>
     </div>
   );
 };

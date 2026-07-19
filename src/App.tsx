@@ -1,5 +1,4 @@
 import { Routes, Route } from "react-router-dom";
-
 import CariList from "./features/cari/list/CariList";
 import CariCard from "./features/cari/card/CariCard";
 

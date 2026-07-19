@@ -1,13 +1,17 @@
- export enum CariTipi {
-    Musteri = "Musteri",
-    Tedarikci = "Tedarikci",
-    HerIkisi = "HerIkisi",
-  }
+ export const CariTipi ={
+    Musteri : "Musteri",
+    Tedarikci : "Tedarikci",
+    HerIkisi : "HerIkisi",
+  } as const;
+  export type CariTipi =
+  (typeof CariTipi)[keyof typeof CariTipi];
 
-  export enum Durum {
-    Aktif = "Aktif",
-    Pasif = "Pasif",
-  } 
+  export const Durum = {
+    Aktif : "Aktif",
+    Pasif : "Pasif",
+  } as const;
+  export type Durum =
+  (typeof Durum)[keyof typeof Durum];
 
   export interface Cari {
     id: string | number;
@@ -17,6 +21,10 @@
     durum: Durum;
     grupId: number;
     sehir: string;
+  }
+
+  export interface CariFormValues extends Cari {
+    grupAdi: string;
   }
 
   export const CariTipiLabels: Record<CariTipi, string> = {

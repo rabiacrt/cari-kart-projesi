@@ -1,5 +1,14 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
+import "./CariList.scss";
+import { getGruplar } from "../../../api/grup.api";
+import type { Grup } from "../../../types/grup.types";
+import Notification from "../../../components/Notification";
+
+import type {
+  NotificationType,
+} from "../../../components/Notification";
 
 import {
   deleteCari,
@@ -17,13 +26,19 @@ import CariTable from "../components/CariTable";
 
 const CariList = () => {
   const [cariler, setCariler] = useState<Cari[]>([]);
+  const [gruplar, setGruplar] = useState<Grup[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [notification, setNotification] = useState<{
+    message: string;
+    type: NotificationType;
+  } | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCariTipi, setSelectedCariTipi] = useState("");
   const [selectedDurum, setSelectedDurum] = useState("");
 
   const navigate = useNavigate();
+  const location = useLocation();
 
   const filteredCariler = cariler.filter((cari) => {
     const matchSearch = cari.unvan
@@ -42,58 +57,99 @@ const CariList = () => {
   });
 
   useEffect(() => {
-    const fetchCariler = async () => {
+    const fetchData = async () => {
       try {
         setLoading(true);
         setError("");
-
-        const data = await getCariler();
-        setCariler(data);
+  
+        const [cariData, grupData] = await Promise.all([
+          getCariler(),
+          getGruplar(),
+        ]);
+  
+        setCariler(cariData);
+        setGruplar(grupData);
       } catch (err) {
         console.error(err);
-        setError("Cari listesi yüklenirken bir hata oluştu.");
+        setError(
+          "Liste bilgileri yüklenirken bir hata oluştu."
+        );
       } finally {
         setLoading(false);
       }
     };
-
-    fetchCariler();
+  
+    void fetchData();
   }, []);
 
-  const handleDelete = async (cari: Cari) => {
-    const isConfirmed = window.confirm(
-      `"${cari.unvan}" isimli cariyi silmek istediğinize emin misiniz?`
-    );
+  useEffect(() => {
+    const state = location.state as {
+      notification?: {
+        message: string;
+        type: NotificationType;
+      };
+    };
+  
+    if (state?.notification) {
+      setNotification(state.notification);
+  
+      window.history.replaceState({}, "");
+    }
+  }, [location.state]);
 
-    if (!isConfirmed) {
+  const handleDelete = async (
+    id: string | number
+  ) => {
+    const shouldDelete = window.confirm(
+      "Bu cari kaydını silmek istediğinize emin misiniz?"
+    );
+  
+    if (!shouldDelete) {
       return;
     }
-
+  
     try {
-      setError("");
-
-      await deleteCari(cari.id);
-
+      await deleteCari(id);
+  
       setCariler((currentCariler) =>
         currentCariler.filter(
-          (currentCari) => currentCari.id !== cari.id
+          (cari) => String(cari.id) !== String(id)
         )
       );
+  
+      navigate("/", {
+        state: {
+          notification: {
+            type: "success",
+            message: "Kayıt silindi.",
+          },
+        },
+      });
     } catch (err) {
       console.error(err);
-      setError("Cari silinirken bir hata oluştu.");
+  
+      setNotification({
+        message: "Kayıt silinirken bir hata oluştu.",
+        type: "error",
+      });
     }
   };
-
   if (loading) {
     return <h2>Yükleniyor...</h2>;
   }
 
   return (
-    <div>
-      <h1>Cari Listesi</h1>
+    <div className="cari-list-page">
+    {notification && (
+      <Notification
+        message={notification.message}
+        type={notification.type}
+        onClose={() => setNotification(null)}
+      />
+    )}
 
-      {error && <p role="alert">{error}</p>}
+    <div className="page-header">
+      <h1>Cari Listesi</h1>
 
       <button
         type="button"
@@ -101,15 +157,26 @@ const CariList = () => {
       >
         + Yeni Cari
       </button>
+    </div>
 
-      <div style={{ marginTop: "16px", marginBottom: "20px" }}>
+    {error && (
+    <p className="form-error" role="alert">
+      {error}
+    </p>
+  )}
+
+
+  
+      <div className="list-filters">
         <input
           type="text"
           placeholder="Ünvan ara..."
           value={searchTerm}
-          onChange={(event) => setSearchTerm(event.target.value)}
+          onChange={(event) =>
+            setSearchTerm(event.target.value)
+          }
         />
-
+  
         <select
           value={selectedCariTipi}
           onChange={(event) =>
@@ -117,7 +184,7 @@ const CariList = () => {
           }
         >
           <option value="">Tüm Tipler</option>
-
+  
           {CariTipiOptions.map((option) => (
             <option
               key={option.value}
@@ -127,7 +194,7 @@ const CariList = () => {
             </option>
           ))}
         </select>
-
+  
         <select
           value={selectedDurum}
           onChange={(event) =>
@@ -135,7 +202,7 @@ const CariList = () => {
           }
         >
           <option value="">Tüm Durumlar</option>
-
+  
           {DurumOptions.map((option) => (
             <option
               key={option.value}
@@ -146,12 +213,44 @@ const CariList = () => {
           ))}
         </select>
       </div>
+  
+      {filteredCariler.length === 0 ? (
+  <div className="empty-state">
+    <h2>Kayıt bulunamadı</h2>
 
-      <CariTable
-        cariler={filteredCariler}
-        onEdit={(id) => navigate(`/cari/${id}`)}
-        onDelete={handleDelete}
-      />
+    <p>
+      Arama veya filtre kriterlerine uygun cari kaydı
+      bulunamadı.
+    </p>
+
+    <button
+      type="button"
+      onClick={() => {
+        setSearchTerm("");
+        setSelectedCariTipi("");
+        setSelectedDurum("");
+      }}
+    >
+      Filtreleri Temizle
+    </button>
+
+    {cariler.length === 0 && (
+      <button
+        type="button"
+        onClick={() => navigate("/cari/new")}
+      >
+        Yeni Cari Oluştur
+      </button>
+    )}
+  </div>
+) : (
+  <CariTable
+    cariler={filteredCariler}
+    gruplar={gruplar}
+    onEdit={(id) => navigate(`/cari/${id}`)}
+    onDelete={handleDelete}
+  />
+)}
     </div>
   );
 };

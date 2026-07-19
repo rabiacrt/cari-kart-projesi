@@ -1,0 +1,138 @@
+.cari-card {
+    width: min(900px, calc(100% - 32px));
+    margin: 40px auto;
+    padding: 28px;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.06);
+  
+    h1 {
+      margin: 0 0 28px;
+      font-size: 32px;
+    }
+  }
+  
+  .form-field {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 18px;
+  
+    label {
+      margin-bottom: 7px;
+      font-weight: 600;
+    }
+  
+    input,
+    select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      background: #ffffff;
+      outline: none;
+    }
+  
+    input:focus,
+    select:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+  }
+  
+  .group-selector {
+    display: flex;
+    gap: 10px;
+  
+    input {
+      flex: 1;
+    }
+  
+    button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      background: #475569;
+      color: white;
+      font-weight: 600;
+    }
+  }
+  
+  .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 26px;
+  
+    button {
+      min-width: 100px;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+  
+    button:first-child {
+      border: 1px solid #d1d5db;
+      background: white;
+    }
+  
+    button:last-child {
+      border: none;
+      background: #2563eb;
+      color: white;
+    }
+  }
+  
+  @media (max-width: 700px) {
+    .cari-card {
+      width: calc(100% - 20px);
+      padding: 18px;
+    }
+  
+    .group-selector {
+      flex-direction: column;
+    }
+  
+    .form-actions {
+      flex-direction: column-reverse;
+  
+      button {
+        width: 100%;
+      }
+    }
+  }
+
+  .genel-bilgiler {
+    width: 100%;
+  }
+  
+  .genel-bilgiler--card {
+    h2 {
+      margin: 0 0 24px;
+    }
+  }
+  
+  .genel-bilgiler--modal {
+    h2 {
+      display: none;
+    }
+  
+    .form-actions {
+      margin-top: 20px;
+    }
+  }
+
+  .general-info {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  
+    &--card {
+      width: 100%;
+    }
+  
+    &--modal {
+      width: 100%;
+      gap: 16px;
+    }
+  }

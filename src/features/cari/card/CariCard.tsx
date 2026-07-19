@@ -1,143 +1,288 @@
 import { useEffect, useState } from "react";
-import { ErrorMessage, Form, Formik } from "formik";
-import * as Yup from "yup";
+import { Form, Formik } from "formik";
 import { useNavigate, useParams } from "react-router-dom";
+import * as Yup from "yup";
+
+import Notification from "../../../components/Notification";
+
+import type {
+  NotificationType,
+} from "../../../components/Notification";
 
 import {
   createCari,
+  deleteCari,
   getCariById,
   updateCari,
 } from "../../../api/cari.api";
 
+import { getGrupById } from "../../../api/grup.api";
+
 import {
   CariTipi,
-  CariTipiOptions,
   Durum,
-  DurumOptions,
-} from "../../../types/cari.types";
+} from "../../../utils/project/cari";
 
-import type { Cari } from "../../../types/cari.types";
+import type {
+  CariFormValues,
+} from "../../../utils/project/cari";
 
-const initialValues: Cari = {
-  id: 0,
+import GenelBilgiler from "./GenelBilgiler";
+import CariGroupModal from "../modal/CariGroupModal";
+
+import "./CariCard.scss";
+
+const emptyFormValues: CariFormValues = {
+  id: "",
   unvan: "",
   vergiNo: "",
   cariTipi: CariTipi.Musteri,
   durum: Durum.Aktif,
   sehir: "",
   grupId: 0,
+  grupAdi: "",
 };
 
 const validationSchema = Yup.object({
   unvan: Yup.string()
     .trim()
-    .required("Ünvan alanı zorunludur.")
-    .min(2, "Ünvan en az 2 karakter olmalıdır.")
-    .max(100, "Ünvan en fazla 100 karakter olabilir."),
+    .required("Ünvan zorunludur."),
 
   vergiNo: Yup.string()
-    .trim()
-    .required("Vergi numarası zorunludur.")
-    .matches(/^\d+$/, "Vergi numarası yalnızca rakamlardan oluşmalıdır.")
-    .min(10, "Vergi numarası en az 10 haneli olmalıdır.")
-    .max(11, "Vergi numarası en fazla 11 haneli olabilir."),
+    .matches(
+      /^\d{10}$/,
+      "Vergi numarası 10 haneli olmalıdır."
+    )
+    .required("Vergi numarası zorunludur."),
 
   cariTipi: Yup.string()
-    .oneOf(Object.values(CariTipi), "Geçerli bir cari tipi seçiniz.")
     .required("Cari tipi zorunludur."),
 
   durum: Yup.string()
-    .oneOf(Object.values(Durum), "Geçerli bir durum seçiniz.")
-    .required("Durum alanı zorunludur."),
+    .required("Durum zorunludur."),
 
   sehir: Yup.string()
     .trim()
-    .required("Şehir alanı zorunludur.")
-    .min(2, "Şehir en az 2 karakter olmalıdır.")
-    .max(50, "Şehir en fazla 50 karakter olabilir."),
+    .required("Şehir zorunludur."),
 
-    grupId: Yup.number()
-    .typeError("Grup numarası bir sayı olmalıdır.")
-    .integer("Grup numarası tam sayı olmalıdır.")
-    .moreThan(0, "Bir cari grubu seçilmelidir.")
-    .required("Cari grubu zorunludur."),  
+  grupId: Yup.number()
+    .moreThan(0, "Cari grubu seçiniz.")
+    .required("Cari grubu zorunludur."),
 });
+
+interface CariCardNotification {
+  message: string;
+  type: NotificationType;
+  linkText?: string;
+}
 
 const CariCard = () => {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const [cari, setCari] = useState<Cari>(initialValues);
-  const [loading, setLoading] = useState(false);
+  const isEditMode = Boolean(id);
+
+  const [initialValues, setInitialValues] =
+    useState<CariFormValues>(emptyFormValues);
+
+  const [isGroupModalOpen, setIsGroupModalOpen] =
+    useState(false);
+
+  const [loading, setLoading] = useState(isEditMode);
   const [error, setError] = useState("");
 
-  const isNew = !id || id === "new";
+  /*
+   * Hook, koşullu return'den önce tanımlanmalıdır.
+   * Böylece her render sırasında Hook sırası aynı kalır.
+   */
+  const [notification, setNotification] =
+    useState<CariCardNotification | null>(null);
 
   useEffect(() => {
-    if (isNew) {
-      setCari(initialValues);
+    if (!id) {
+      setInitialValues(emptyFormValues);
       setLoading(false);
+      setNotification(null);
       return;
     }
-  
+
     const fetchCari = async () => {
       try {
         setLoading(true);
         setError("");
-  
-        const data = await getCariById(id);
-        setCari(data);
+        setNotification(null);
+
+        const cariData = await getCariById(id);
+
+        let grupAdi = "";
+
+        if (cariData.grupId) {
+          try {
+            const grupData = await getGrupById(
+              String(cariData.grupId)
+            );
+
+            grupAdi = grupData.adi;
+          } catch (groupError) {
+            console.error(
+              "Cari grubu yüklenemedi:",
+              groupError
+            );
+
+            setNotification({
+              type: "warning",
+              message:
+                "Bu cariye bağlı grup bulunamadı.",
+              linkText:
+                "Grup seçmek için tıklayınız",
+            });
+          }
+        }
+
+        setInitialValues({
+          ...cariData,
+          grupAdi,
+        });
       } catch (err) {
         console.error(err);
-        setError("Cari bilgileri yüklenirken bir hata oluştu.");
+        setError(
+          "Cari bilgileri yüklenirken bir hata oluştu."
+        );
       } finally {
         setLoading(false);
       }
     };
 
-    fetchCari();
-  }, [id, isNew]);
+    void fetchCari();
+  }, [id]);
 
-  const handleSubmit = async (values: Cari) => {
+  const handleSubmit = async (
+    values: CariFormValues
+  ) => {
     try {
       setError("");
-  
-      if (isNew) {
-        await createCari({
-          ...values,
-          id: Date.now().toString(),
+
+      // grupAdi yalnızca form ekranında kullanılır.
+      // API'ye gönderilecek cari verisinden çıkarılır.
+      const {
+        grupAdi: _grupAdi,
+        ...cariPayload
+      } = values;
+
+      if (isEditMode && id) {
+        await updateCari(id, cariPayload);
+
+        navigate("/", {
+          state: {
+            notification: {
+              type: "success",
+              message:
+                "Cari başarıyla güncellendi.",
+            },
+          },
         });
-      } else {
-        if (!id) {
-          setError("Cari numarası bulunamadı.");
-          return;
-        }
-  
-        await updateCari(id, values);
+
+        return;
       }
-  
-      navigate("/");
+
+      await createCari(cariPayload);
+
+      navigate("/", {
+        state: {
+          notification: {
+            type: "success",
+            message:
+              "Cari başarıyla oluşturuldu.",
+          },
+        },
+      });
     } catch (err) {
       console.error(err);
-      setError("Cari kaydedilirken bir hata oluştu.");
+      setError(
+        "Cari kaydedilirken bir hata oluştu."
+      );
     }
   };
+
+  const handleDelete = async () => {
+    if (!id) {
+      return;
+    }
+
+    const shouldDelete = window.confirm(
+      "Bu cari kaydını silmek istediğinize emin misiniz?"
+    );
+
+    if (!shouldDelete) {
+      return;
+    }
+
+    try {
+      setError("");
+
+      await deleteCari(id);
+
+      navigate("/", {
+        state: {
+          notification: {
+            type: "success",
+            message: "Kayıt silindi.",
+          },
+        },
+      });
+    } catch (err) {
+      console.error(err);
+      setError(
+        "Kayıt silinirken bir hata oluştu."
+      );
+    }
+  };
+
+  const handleNotificationLinkClick = () => {
+    setNotification(null);
+    setIsGroupModalOpen(true);
+  };
+
+  /*
+   * Erken return bütün Hook'lardan sonra bulunmalıdır.
+   */
   if (loading) {
     return <h2>Yükleniyor...</h2>;
   }
 
   return (
-    <div>
-      <h1>{isNew ? "Yeni Cari" : "Cari Düzenle"}</h1>
+    <div className="cari-card">
+      {notification && (
+        <Notification
+          message={notification.message}
+          type={notification.type}
+          linkText={notification.linkText}
+          onLinkClick={
+            notification.linkText
+              ? handleNotificationLinkClick
+              : undefined
+          }
+          onClose={() =>
+            setNotification(null)
+          }
+          duration={0}
+        />
+      )}
+
+      <h1>
+        {isEditMode
+          ? "Cari Düzenle"
+          : "Yeni Cari"}
+      </h1>
 
       {error && (
-        <p role="alert" className="form-error">
+        <p className="form-error" role="alert">
           {error}
         </p>
       )}
 
-      <Formik
-        initialValues={cari}
+      <Formik<CariFormValues>
+        initialValues={initialValues}
         validationSchema={validationSchema}
         enableReinitialize
         onSubmit={handleSubmit}
@@ -146,164 +291,49 @@ const CariCard = () => {
           values,
           handleChange,
           handleBlur,
-          setFieldValue,
+          setValues,
           isSubmitting,
         }) => (
-          <Form noValidate>
-            <div className="form-field">
-              <label htmlFor="unvan">Ünvan</label>
-
-              <input
-                id="unvan"
-                name="unvan"
-                type="text"
-                value={values.unvan}
-                onChange={handleChange}
-                onBlur={handleBlur}
+          <>
+            <Form>
+              <GenelBilgiler
+                values={values}
+                handleChange={handleChange}
+                handleBlur={handleBlur}
+                onOpenGroupModal={() =>
+                  setIsGroupModalOpen(true)
+                }
+                onCancel={() => navigate("/")}
+                onDelete={handleDelete}
+                isEditMode={isEditMode}
+                isSubmitting={isSubmitting}
+                isInModal={false}
               />
+            </Form>
 
-              <ErrorMessage
-                name="unvan"
-                component="div"
-                className="field-error"
-              />
-            </div>
+            <CariGroupModal
+              open={isGroupModalOpen}
+              selectedGroupId={values.grupId}
+              onClose={() =>
+                setIsGroupModalOpen(false)
+              }
+              onSelect={(grup) => {
+                /*
+                 * Teslim kriteri:
+                 * grupId ve grupAdi tek setValues
+                 * çağrısıyla güncellenir.
+                 */
+                setValues({
+                  ...values,
+                  grupId: Number(grup.id),
+                  grupAdi: grup.adi,
+                });
 
-            <div>
-              <label htmlFor="vergiNo">Vergi No</label>
-
-              <input
-                id="vergiNo"
-                name="vergiNo"
-                type="text"
-                inputMode="numeric"
-                value={values.vergiNo}
-                onChange={handleChange}
-                onBlur={handleBlur}
-              />
-
-              <ErrorMessage
-                name="vergiNo"
-                component="div"
-                className="field-error"
-              />
-            </div>
-
-            <div className="form-field">
-              <label htmlFor="cariTipi">Cari Tipi</label>
-
-              <select
-                id="cariTipi"
-                name="cariTipi"
-                value={values.cariTipi}
-                onChange={handleChange}
-                onBlur={handleBlur}
-              >
-                {CariTipiOptions.map((option) => (
-                  <option
-                    key={option.value}
-                    value={option.value}
-                  >
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-
-              <ErrorMessage
-                name="cariTipi"
-                component="div"
-                className="field-error"
-              />
-            </div>
-
-            <div className="form-field">
-              <label htmlFor="durum">Durum</label>
-
-              <select
-                id="durum"
-                name="durum"
-                value={values.durum}
-                onChange={handleChange}
-                onBlur={handleBlur}
-              >
-                {DurumOptions.map((option) => (
-                  <option
-                    key={option.value}
-                    value={option.value}
-                  >
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-
-              <ErrorMessage
-                name="durum"
-                component="div"
-                className="field-error"
-              />
-            </div>
-
-            <div className="form-field">
-              <label htmlFor="sehir">Şehir</label>
-
-              <input
-                id="sehir"
-                name="sehir"
-                type="text"
-                value={values.sehir}
-                onChange={handleChange}
-                onBlur={handleBlur}
-              />
-
-              <ErrorMessage
-                name="sehir"
-                component="div"
-                className="field-error"
-              />
-            </div>
-
-            <div className="form-field">
-              <label htmlFor="grupId">Cari Grup Numarası</label>
-
-              <input
-                id="grupId"
-                name="grupId"
-                type="number"
-                min={1}
-                value={values.grupId}
-                onBlur={handleBlur}
-                onChange={(event) => {
-                  setFieldValue(
-                    "grupId",
-                    Number(event.target.value)
-                  );
-                }}
-              />
-
-              <ErrorMessage
-                name="grupId"
-                component="div"
-                className="field-error"
-              />
-            </div>
-
-            <div className="form-actions">
-              <button
-                type="submit"
-                disabled={isSubmitting}
-              >
-                {isSubmitting ? "Kaydediliyor..." : "Kaydet"}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => navigate("/")}
-                disabled={isSubmitting}
-              >
-                İptal
-              </button>
-            </div>
-          </Form>
+                setNotification(null);
+                setIsGroupModalOpen(false);
+              }}
+            />
+          </>
         )}
       </Formik>
     </div>

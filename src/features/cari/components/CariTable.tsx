@@ -1,4 +1,5 @@
 import type { Cari } from "../../../types/cari.types";
+import type { Grup } from "../../../types/grup.types";
 
 import {
   CariTipiLabels,
@@ -7,19 +8,30 @@ import {
 
 interface CariTableProps {
   cariler: Cari[];
+  gruplar: Grup[];
   onEdit: (id: string | number) => void;
-  onDelete: (cari: Cari) => void;
+  onDelete: (id: string | number) => void;
 }
 
-const CariTable = ({ cariler, onEdit, onDelete }: CariTableProps) => {
+
+
+const CariTable = ({ cariler, gruplar, onEdit, onDelete }: CariTableProps) => {
+  const getGrupAdi = (grupId: number) => {
+    const grup = gruplar.find(
+      (item) => Number(item.id) === grupId
+    );
+  
+    return grup?.adi ?? "Grup bulunamadı";
+  };
   return (
-    <table border={1} cellPadding={8}>
+    <table className="cari-table" border={1} cellPadding={8}>
       <thead>
         <tr>
           <th>Ünvan</th>
           <th>Vergi No</th>
           <th>Cari Tipi</th>
           <th>Durum</th>
+          <th>Cari Grubu</th>
           <th>Şehir</th>
           <th>İşlemler</th>
         </tr>
@@ -32,6 +44,7 @@ const CariTable = ({ cariler, onEdit, onDelete }: CariTableProps) => {
             <td>{cari.vergiNo}</td>
             <td>{CariTipiLabels[cari.cariTipi]}</td>
             <td>{DurumLabels[cari.durum]}</td>
+            <td>{getGrupAdi(cari.grupId)}</td>
             <td>{cari.sehir}</td>
             <td>
               <button onClick={() => onEdit(cari.id)}>
@@ -40,7 +53,7 @@ const CariTable = ({ cariler, onEdit, onDelete }: CariTableProps) => {
 
               <button
                 type="button"
-                onClick={() => onDelete(cari)}>
+                onClick={() => onDelete(cari.id)}>
                  Sil
                 </button>
             </td>

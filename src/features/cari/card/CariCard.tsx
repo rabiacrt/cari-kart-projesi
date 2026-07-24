@@ -21,11 +21,12 @@ import { getGrupById } from "../../../api/grup.api";
 import {
   CariTipi,
   Durum,
-} from "../../../utils/project/cari";
+  isValidVergiNo,
+} from "../../../utils/_project/cari";
 
 import type {
   CariFormValues,
-} from "../../../utils/project/cari";
+} from "../../../utils/_project/cari";
 
 import GenelBilgiler from "./GenelBilgiler";
 import CariGroupModal from "../modal/CariGroupModal";
@@ -48,12 +49,15 @@ const validationSchema = Yup.object({
     .trim()
     .required("Ünvan zorunludur."),
 
-  vergiNo: Yup.string()
-    .matches(
-      /^\d{10}$/,
-      "Vergi numarası 10 haneli olmalıdır."
-    )
-    .required("Vergi numarası zorunludur."),
+    vergiNo: Yup.string()
+    .required("Vergi numarası zorunludur.")
+    .test(
+      "vergi-no-length",
+      "Vergi numarası tam olarak 10 haneli olmalıdır.",
+      (value) => {
+        return typeof value === "string" && isValidVergiNo(value);
+      }
+    ),  
 
   cariTipi: Yup.string()
     .required("Cari tipi zorunludur."),
@@ -280,10 +284,12 @@ const CariCard = () => {
       )}
 
       <Formik<CariFormValues>
-        initialValues={initialValues}
-        validationSchema={validationSchema}
-        enableReinitialize
-        onSubmit={handleSubmit}
+       initialValues={initialValues}
+       validationSchema={validationSchema}
+       enableReinitialize
+       validateOnChange
+       validateOnBlur
+       onSubmit={handleSubmit}
       >
         {({
           values,

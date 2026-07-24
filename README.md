@@ -1,10 +1,8 @@
-# Cari Kart Projesi
+# Cari Kart
 
-Bu proje, React ve TypeScript kullanılarak geliştirilmiş bir Cari Kart Yönetim uygulamasıdır.
+A React + TypeScript application developed for managing customer (Cari) records. The project provides CRUD operations, form validation, filtering, and group selection using JSON Server as a mock REST API.
 
----
-
-## Kullanılan Teknolojiler
+## Technologies
 
 - React
 - TypeScript
@@ -13,18 +11,53 @@ Bu proje, React ve TypeScript kullanılarak geliştirilmiş bir Cari Kart Yönet
 - Axios
 - Formik
 - Yup
-- JSON Server
 - SCSS
+- JSON Server
 
----
+## Features
 
-## Uygulama Özellikleri
+- List customer records
+- Create new customer records
+- Update existing records
+- Delete customer records
+- Search and filtering
+- Form validation
+- Success and error notifications
 
-- Liste / Kart / Modal mimarisi
-- Tek `setValues` ile grup seçimi
-- Yeniden kullanılabilir bileşen yapısı
-- Formik + Yup doğrulama
-- JSON Server üzerinden CRUD işlemleri
-- Merkezi tip (type) ve enum yönetimi
-- Başarı ve hata bildirimleri
-- Boş liste ve hata senaryoları
+## Installation
+
+Clone the repository and install dependencies:
+
+```bash
+git clone <repository-url>
+cd cari-kart
+npm install
+```
+
+## Running the Project
+
+The application requires **both** the Vite development server and JSON Server.
+
+### 1. Start JSON Server
+
+Open the first terminal and run:
+
+```bash
+npm run server
+```
+
+This starts the mock REST API at:
+
+
+### 2. Start the React application
+
+Open a second terminal and run:
+
+```bash
+npm run dev
+```
+
+
+> **Important:** If `npm run server` is not running, the application cannot load customer and group data and API requests will fail.
+
+

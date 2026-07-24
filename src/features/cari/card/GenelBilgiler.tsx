@@ -13,11 +13,12 @@ import {
 import {
   CariTipiOptions,
   DurumOptions,
-} from "../../../utils/project/cari";
+  formatVergiNo,
+} from "../../../utils/_project/cari";
 
 import type {
   CariFormValues,
-} from "../../../utils/project/cari";
+} from "../../../utils/_project/cari";
 
 interface GenelBilgilerProps {
   values: CariFormValues;
@@ -94,14 +95,18 @@ const GenelBilgiler = ({
           <label htmlFor="vergiNo">Vergi Numarası</label>
 
           <input
-            id="vergiNo"
-            name="vergiNo"
-            type="text"
-            inputMode="numeric"
-            value={values.vergiNo}
-            onChange={handleChange}
-            onBlur={handleBlur}
-            placeholder="Vergi numarasını giriniz"
+           id="vergiNo"
+           name="vergiNo"
+           type="text"
+           inputMode="numeric"
+           maxLength={10}
+           value={values.vergiNo}
+           onChange={(event) => {
+           event.target.value = formatVergiNo(event.target.value);
+           handleChange(event);
+           }}
+           onBlur={handleBlur}
+          placeholder="Vergi numarasını giriniz"
           />
 
           <ErrorMessage

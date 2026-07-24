@@ -26,6 +26,15 @@
       "durum": "Pasif",
       "sehir": "Ankara",
       "grupId": 1
+    },
+    {
+      "id": "wMKD6g-JkGo",
+      "unvan": "deneme",
+      "vergiNo": "1111111111",
+      "cariTipi": "Musteri",
+      "durum": "Aktif",
+      "sehir": "Zonguldak",
+      "grupId": 4
     }
   ],
   "gruplar": [

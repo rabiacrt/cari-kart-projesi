@@ -46,8 +46,6 @@ Open the first terminal and run:
 npm run server
 ```
 
-This starts the mock REST API at:
-
 
 ### 2. Start the React application
 

@@ -20,9 +20,9 @@ interface CariTableProps {
 
 
 const CariTable = ({ cariler, gruplar, onEdit, onDelete }: CariTableProps) => {
-  const getGrupAdi = (grupId: number) => {
+  const getGrupAdi = (grupId: string) => {
     const grup = gruplar.find(
-      (item) => Number(item.id) === grupId
+      (item) => item.id === grupId
     );
   
     return grup?.adi ?? "Grup bulunamadı";

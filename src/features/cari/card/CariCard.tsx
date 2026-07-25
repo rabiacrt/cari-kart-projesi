@@ -25,6 +25,7 @@ import {
 } from "../../../utils/_project/cari";
 
 import type {
+  Cari,
   CariFormValues,
 } from "../../../utils/_project/cari";
 
@@ -40,7 +41,7 @@ const emptyFormValues: CariFormValues = {
   cariTipi: CariTipi.Musteri,
   durum: Durum.Aktif,
   sehir: "",
-  grupId: 0,
+  grupId: "",
   grupAdi: "",
 };
 
@@ -49,15 +50,15 @@ const validationSchema = Yup.object({
     .trim()
     .required("Ünvan zorunludur."),
 
-    vergiNo: Yup.string()
+  vergiNo: Yup.string()
     .required("Vergi numarası zorunludur.")
     .test(
       "vergi-no-length",
       "Vergi numarası tam olarak 10 haneli olmalıdır.",
-      (value) => {
-        return typeof value === "string" && isValidVergiNo(value);
-      }
-    ),  
+      (value) =>
+        typeof value === "string" &&
+        isValidVergiNo(value)
+    ),
 
   cariTipi: Yup.string()
     .required("Cari tipi zorunludur."),
@@ -69,9 +70,9 @@ const validationSchema = Yup.object({
     .trim()
     .required("Şehir zorunludur."),
 
-  grupId: Yup.number()
-    .moreThan(0, "Cari grubu seçiniz.")
-    .required("Cari grubu zorunludur."),
+  grupId: Yup.string()
+    .trim()
+    .required("Cari grubu seçiniz."),
 });
 
 interface CariCardNotification {
@@ -80,10 +81,23 @@ interface CariCardNotification {
   linkText?: string;
 }
 
-const CariCard = () => {
-  const { id } = useParams();
+interface CariCardProps {
+  isModal?: boolean;
+  open?: boolean;
+  onClose?: () => void;
+  onSaved?: (cari: Cari) => void;
+}
+
+const CariCard = ({
+  isModal = false,
+  open = true,
+  onClose,
+  onSaved,
+}: CariCardProps) => {
+  const { id: routeId } = useParams();
   const navigate = useNavigate();
 
+  const id = isModal ? undefined : routeId;
   const isEditMode = Boolean(id);
 
   const [initialValues, setInitialValues] =
@@ -93,14 +107,18 @@ const CariCard = () => {
     useState(false);
 
   const [loading, setLoading] = useState(isEditMode);
+
   const [notification, setNotification] =
     useState<CariCardNotification | null>(null);
 
   useEffect(() => {
+
+    if (isModal) {
+
+      return;
+    }
+
     if (!id) {
-      setInitialValues(emptyFormValues);
-      setLoading(false);
-      setNotification(null);
       return;
     }
 
@@ -140,11 +158,13 @@ const CariCard = () => {
           ...cariData,
           grupAdi,
         });
-      } catch (err) {
-        console.error(err);
+      } catch (error) {
+        console.error(error);
+
         setNotification({
           type: "error",
-          message: "Cari bilgileri yüklenirken bir hata oluştu.",
+          message:
+            "Cari bilgileri yüklenirken bir hata oluştu.",
         });
       } finally {
         setLoading(false);
@@ -152,21 +172,39 @@ const CariCard = () => {
     };
 
     void fetchCari();
-  }, [id]);
+  }, [id, isModal]);
+
+  const closeCard = () => {
+    setIsGroupModalOpen(false);
+    setNotification(null);
+
+    if (isModal) {
+      onClose?.();
+      return;
+    }
+
+    navigate("/");
+  };
 
   const handleSubmit = async (
     values: CariFormValues
   ) => {
     try {
-  
-
-      const {
-        grupAdi: _grupAdi,
-        ...cariPayload
-      } = values;
+      const cariPayload = {
+        id: values.id,
+        unvan: values.unvan,
+        vergiNo: values.vergiNo,
+        cariTipi: values.cariTipi,
+        durum: values.durum,
+        sehir: values.sehir,
+        grupId: values.grupId,
+      };
 
       if (isEditMode && id) {
-        await updateCari(id, cariPayload);
+        const updatedCari = await updateCari(
+          id,
+          cariPayload
+        );
 
         navigate("/", {
           state: {
@@ -178,10 +216,20 @@ const CariCard = () => {
           },
         });
 
+        onSaved?.(updatedCari);
+
         return;
       }
 
-      await createCari(cariPayload);
+      const createdCari = await createCari(
+        cariPayload
+      );
+
+      if (isModal) {
+        onSaved?.(createdCari);
+        closeCard();
+        return;
+      }
 
       navigate("/", {
         state: {
@@ -192,11 +240,13 @@ const CariCard = () => {
           },
         },
       });
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      console.error(error);
+
       setNotification({
         type: "error",
-        message: "Cari kaydedilirken bir hata oluştu.",
+        message:
+          "Cari kaydedilirken bir hata oluştu.",
       });
     }
   };
@@ -215,7 +265,6 @@ const CariCard = () => {
     }
 
     try {
-
       await deleteCari(id);
 
       navigate("/", {
@@ -226,11 +275,13 @@ const CariCard = () => {
           },
         },
       });
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      console.error(error);
+
       setNotification({
         type: "error",
-        message: "Kayıt silinirken bir hata oluştu.",
+        message:
+          "Kayıt silinirken bir hata oluştu.",
       });
     }
   };
@@ -240,16 +291,25 @@ const CariCard = () => {
     setIsGroupModalOpen(true);
   };
 
+
+  if (isModal && !open) {
+    return null;
+  }
+
   if (loading) {
     return <h2>Yükleniyor...</h2>;
   }
 
-  return (
-    <div className="cari-card-page">
+  const cardContent = (
     <div className="cari-card-container">
       <div className="card-header">
         <div>
-          <h1>{isEditMode ? "Cari Düzenle" : "Yeni Cari"}</h1>
+          <h1>
+            {isEditMode
+              ? "Cari Düzenle"
+              : "Yeni Cari"}
+          </h1>
+
           <p>
             {isEditMode
               ? "Cari bilgilerini güncelleyebilir veya kaydı silebilirsiniz."
@@ -257,16 +317,29 @@ const CariCard = () => {
           </p>
         </div>
 
-        <button
-          type="button"
-          className="btn btn-secondary"
-          onClick={() => navigate("/")}
-        >
-          Listeye Dön
-        </button>
+        {!isModal && (
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => navigate("/")}
+          >
+            Listeye Dön
+          </button>
+        )}
+
+        {isModal && (
+          <button
+            type="button"
+            className="modal-close-button"
+            onClick={closeCard}
+            aria-label="Modalı kapat"
+          >
+            ×
+          </button>
+        )}
       </div>
 
-{notification && (
+      {notification && (
         <Notification
           message={notification.message}
           type={notification.type}
@@ -284,12 +357,12 @@ const CariCard = () => {
       )}
 
       <Formik<CariFormValues>
-       initialValues={initialValues}
-       validationSchema={validationSchema}
-       enableReinitialize
-       validateOnChange
-       validateOnBlur
-       onSubmit={handleSubmit}
+        initialValues={initialValues}
+        validationSchema={validationSchema}
+        enableReinitialize
+        validateOnChange
+        validateOnBlur
+        onSubmit={handleSubmit}
       >
         {({
           values,
@@ -307,11 +380,11 @@ const CariCard = () => {
                 onOpenGroupModal={() =>
                   setIsGroupModalOpen(true)
                 }
-                onCancel={() => navigate("/")}
+                onCancel={closeCard}
                 onDelete={handleDelete}
                 isEditMode={isEditMode}
                 isSubmitting={isSubmitting}
-                isInModal={false}
+                isInModal={isModal}
               />
             </Form>
 
@@ -322,10 +395,9 @@ const CariCard = () => {
                 setIsGroupModalOpen(false)
               }
               onSelect={(grup) => {
-                
                 setValues({
                   ...values,
-                  grupId: Number(grup.id),
+                  grupId: grup.id,
                   grupAdi: grup.adi,
                 });
 
@@ -337,6 +409,32 @@ const CariCard = () => {
         )}
       </Formik>
     </div>
+  );
+
+  if (isModal) {
+    return (
+      <div
+        className="cari-card-modal-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="cari-form-modal-title"
+        onMouseDown={closeCard}
+      >
+        <div
+          className="cari-card-modal-content"
+          onMouseDown={(event) =>
+            event.stopPropagation()
+          }
+        >
+          {cardContent}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="cari-card-page">
+      {cardContent}
     </div>
   );
 };

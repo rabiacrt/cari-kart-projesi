@@ -19,7 +19,7 @@
     vergiNo: string;
     cariTipi: CariTipi;
     durum: Durum;
-    grupId: number;
+    grupId: string;
     sehir: string;
   }
 

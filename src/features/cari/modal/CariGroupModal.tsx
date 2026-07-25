@@ -8,7 +8,7 @@ import "./CariGroupModal.scss";
 
 interface CariGroupModalProps {
   open: boolean;
-  selectedGroupId?: number;
+  selectedGroupId?: string;
   onClose: () => void;
   onSelect: (grup: Grup) => void;
 }
@@ -93,7 +93,7 @@ const CariGroupModal = ({
             <tbody>
               {gruplar.map((grup) => {
                 const isSelected =
-                  Number(grup.id) === selectedGroupId;
+                grup.id === selectedGroupId
 
                 return (
                   <tr

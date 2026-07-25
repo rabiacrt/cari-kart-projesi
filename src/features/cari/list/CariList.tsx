@@ -6,6 +6,8 @@ import { getGruplar } from "../../../api/grup.api";
 import type { Grup } from "../../../types/grup.types";
 import Notification from "../../../components/Notification";
 import { FaUsers, FaPlus } from "react-icons/fa";
+import CariCard from "../card/CariCard";
+
 
 import type {
   NotificationType,
@@ -26,20 +28,38 @@ import type { Cari } from "../../../types/cari.types";
 import CariTable from "../components/CariTable";
 
 const CariList = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const locationState =
+    location.state as CariListLocationState | null;
   const [cariler, setCariler] = useState<Cari[]>([]);
   const [gruplar, setGruplar] = useState<Grup[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  interface CariListLocationState {
+    notification?: {
+      message: string;
+      type: NotificationType;
+    };
+  }
+
   const [notification, setNotification] = useState<{
     message: string;
     type: NotificationType;
-  } | null>(null);
+  } | null>(
+    () => locationState?.notification ?? null
+  );
+
+  const [
+    isCreateModalOpen,
+    setIsCreateModalOpen,
+  ] = useState(false);
+
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCariTipi, setSelectedCariTipi] = useState("");
   const [selectedDurum, setSelectedDurum] = useState("");
-
-  const navigate = useNavigate();
-  const location = useLocation();
 
   const filteredCariler = cariler.filter((cari) => {
     const matchSearch = cari.unvan
@@ -84,19 +104,19 @@ const CariList = () => {
   }, []);
 
   useEffect(() => {
-    const state = location.state as {
-      notification?: {
-        message: string;
-        type: NotificationType;
-      };
-    };
-  
-    if (state?.notification) {
-      setNotification(state.notification);
-  
-      window.history.replaceState({}, "");
+    if (!locationState?.notification) {
+      return;
     }
-  }, [location.state]);
+  
+    window.history.replaceState(
+      {},
+      document.title,
+      location.pathname
+    );
+  }, [
+    location.pathname,
+    locationState?.notification,
+  ]);
 
   const handleDelete = async (
     id: string | number
@@ -118,13 +138,9 @@ const CariList = () => {
         )
       );
   
-      navigate("/", {
-        state: {
-          notification: {
-            type: "success",
-            message: "Kayıt silindi.",
-          },
-        },
+      setNotification({
+        type: "success",
+        message: "Kayıt silindi.",
       });
     } catch (err) {
       console.error(err);
@@ -165,7 +181,9 @@ const CariList = () => {
       <button
         type="button"
         className="btn btn-primary"
-        onClick={() => navigate("/cari/new")}
+        onClick={() =>
+          setIsCreateModalOpen(true)
+        }
       >
        <FaPlus /> Yeni Cari
       </button>
@@ -249,7 +267,9 @@ const CariList = () => {
     {cariler.length === 0 && (
       <button
         type="button"
-        onClick={() => navigate("/cari/new")}
+        onClick={() =>
+          setIsCreateModalOpen(true)
+        }
       >
         Yeni Cari Oluştur
       </button>
@@ -261,6 +281,27 @@ const CariList = () => {
     gruplar={gruplar}
     onEdit={(id) => navigate(`/cari/${id}`)}
     onDelete={handleDelete}
+  />
+)}
+{isCreateModalOpen && (
+  <CariCard
+    isModal
+    open
+    onClose={() =>
+      setIsCreateModalOpen(false)
+    }
+    onSaved={(createdCari) => {
+      setCariler((currentCariler) => [
+        ...currentCariler,
+        createdCari,
+      ]);
+
+      setNotification({
+        type: "success",
+        message:
+          "Cari başarıyla oluşturuldu.",
+      });
+    }}
   />
 )}
     </div>

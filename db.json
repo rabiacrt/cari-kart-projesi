@@ -3,11 +3,11 @@
     {
       "id": "TmDUnxb0StA",
       "unvan": "XYZ A.Ş.",
-      "vergiNo": "9876543210",
+      "vergiNo": "9876543211",
       "cariTipi": "Musteri",
       "durum": "Aktif",
       "sehir": "İstanbul",
-      "grupId": 5
+      "grupId": "5"
     },
     {
       "id": "lv0VbVLC8N4",
@@ -16,7 +16,7 @@
       "cariTipi": "Tedarikci",
       "durum": "Pasif",
       "sehir": "Ankara",
-      "grupId": 3
+      "grupId": "3"
     },
     {
       "id": "RX7MxiNZKVc",
@@ -25,16 +25,25 @@
       "cariTipi": "HerIkisi",
       "durum": "Pasif",
       "sehir": "Ankara",
-      "grupId": 1
+      "grupId": "1"
     },
     {
-      "id": "wMKD6g-JkGo",
-      "unvan": "deneme",
-      "vergiNo": "1111111111",
-      "cariTipi": "Musteri",
-      "durum": "Aktif",
-      "sehir": "Zonguldak",
-      "grupId": 4
+      "id": "AOrK8NSnuLQ",
+      "unvan": "deneme2",
+      "vergiNo": "1234567890",
+      "cariTipi": "HerIkisi",
+      "durum": "Pasif",
+      "sehir": "İstanbul",
+      "grupId": "6"
+    },
+    {
+      "id": "xc-xE_EOn6s",
+      "unvan": "rabia",
+      "vergiNo": "2222222222",
+      "cariTipi": "Tedarikci",
+      "durum": "Pasif",
+      "sehir": "Mersin",
+      "grupId": "2"
     }
   ],
   "gruplar": [
